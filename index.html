@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Word Hunt — 4x4 Solver &amp; Board Generator</title>
+    <meta
+      name="description"
+      content="Solve any 4x4 Word Hunt board or generate fresh boards packed with valid English words."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page">
+      <!-- ================= TOP HEADER & STATS BAR ================= -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">4x4</div>
+          <div class="brand-copy">
+            <h1 class="app-title">WORD HUNT</h1>
+            <p class="app-subtitle">Link neighbouring letters. Find every word.</p>
+          </div>
+        </div>
+
+        <dl class="stats" aria-label="Game statistics">
+          <div class="stat">
+            <dt class="stat-label">SCORE</dt>
+            <dd id="total-score" class="stat-value">0</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat-label">VALID WORDS</dt>
+            <dd id="word-count" class="stat-value">0</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat-label">TIME</dt>
+            <dd id="round-timer" class="stat-value">1:00</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat-label">BEST</dt>
+            <dd id="best-score" class="stat-value">0</dd>
+          </div>
+        </dl>
+      </header>
+
+      <!-- ================= MAIN TWO-COLUMN WORKSPACE ================= -->
+      <main class="layout">
+        <!-- LEFT COLUMN: YOUR BOARD -->
+        <section class="panel panel-board" aria-labelledby="board-heading">
+          <div class="panel-head">
+            <h2 id="board-heading" class="panel-label">YOUR BOARD</h2>
+            <span id="board-badge" class="pill-badge">4 x 4</span>
+          </div>
+
+          <div class="board-wrapper">
+            <div class="board-stage">
+              <div
+                id="board-grid"
+                class="board-grid"
+                role="grid"
+                aria-label="4 by 4 Word Hunt board"
+              ></div>
+              <svg
+                id="path-overlay"
+                class="path-overlay"
+                aria-hidden="true"
+              ></svg>
+            </div>
+          </div>
+
+          <p class="board-helper">
+            Words hide in all 8 directions. Pick one below to light up its letters.
+          </p>
+        </section>
+
+        <!-- RIGHT COLUMN: STACKED PLAY & FOUND WORDS CARDS -->
+        <div class="right-column">
+          <!-- PLAY CARD -->
+          <section class="panel panel-play" aria-labelledby="play-heading">
+            <div class="panel-head">
+              <h2 id="play-heading" class="panel-label">PLAY</h2>
+            </div>
+
+            <div
+              id="difficulty-control"
+              class="segmented-control"
+              role="radiogroup"
+              aria-label="Board difficulty"
+            >
+              <button
+                type="button"
+                class="segment-btn"
+                data-difficulty="easy"
+                role="radio"
+                aria-checked="false"
+              >
+                Easy
+              </button>
+              <button
+                type="button"
+                class="segment-btn is-active"
+                data-difficulty="medium"
+                role="radio"
+                aria-checked="true"
+              >
+                Medium
+              </button>
+              <button
+                type="button"
+                class="segment-btn"
+                data-difficulty="hard"
+                role="radio"
+                aria-checked="false"
+              >
+                Hard
+              </button>
+            </div>
+
+            <button
+              id="generate-button"
+              class="btn btn-primary btn-full"
+              type="button"
+            >
+              <svg
+                class="btn-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <polyline points="21 3 21 9 15 9" />
+              </svg>
+              <span>Generate New Board</span>
+            </button>
+
+            <div class="secondary-actions">
+              <button
+                id="solve-button"
+                class="btn btn-secondary btn-solve"
+                type="button"
+              >
+                <svg
+                  class="btn-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span>Solve Board</span>
+              </button>
+
+              <button
+                id="clear-button"
+                class="btn btn-secondary btn-clear"
+                type="button"
+              >
+                <svg
+                  class="btn-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+                <span>Clear</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- FOUND WORDS CARD -->
+          <section class="panel panel-words" aria-labelledby="words-heading">
+            <div class="panel-head">
+              <h2 id="words-heading" class="panel-label">FOUND WORDS</h2>
+              <span id="found-count-badge" class="count-badge" aria-live="polite">
+                0
+              </span>
+            </div>
+
+            <div class="words-body">
+              <div class="messages" aria-live="polite">
+                <p id="status-message" class="status-message" role="status" hidden></p>
+                <p id="error-message" class="error-message" role="alert" hidden></p>
+              </div>
+
+              <p id="empty-state" class="empty-state">
+                Loading dictionary&hellip;
+              </p>
+
+              <ul
+                id="word-list"
+                class="word-list"
+                aria-label="Words found on the board"
+              ></ul>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ================= FOOTER ================= -->
+      <footer class="app-footer">
+        60-second rounds &middot; 4x4 grid &middot; 8-direction word paths
+      </footer>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
